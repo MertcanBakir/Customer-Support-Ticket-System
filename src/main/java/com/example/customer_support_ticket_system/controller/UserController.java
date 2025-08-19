@@ -1,5 +1,6 @@
 package com.example.customer_support_ticket_system.controller;
 
+import com.example.customer_support_ticket_system.config.CookieProperties;
 import com.example.customer_support_ticket_system.config.JwtUtil;
 import com.example.customer_support_ticket_system.dto.*;
 import com.example.customer_support_ticket_system.model.Role;
@@ -24,11 +25,13 @@ public class UserController {
     private final UserService userService;
     private final JwtUtil jwtUtil;
     private final RefreshTokenService refreshTokenService;
+    private final CookieProperties cookieProperties;
 
-    public UserController(UserService userService, JwtUtil jwtUtil,  RefreshTokenService refreshTokenService) {
+    public UserController(UserService userService, JwtUtil jwtUtil,  RefreshTokenService refreshTokenService, CookieProperties cookieProperties) {
         this.userService = userService;
         this.jwtUtil = jwtUtil;
         this.refreshTokenService = refreshTokenService;
+        this.cookieProperties = cookieProperties;
     }
 
     @PostMapping("/create")
@@ -56,7 +59,7 @@ public class UserController {
         // Cookie settings
         ResponseCookie accessCookie = ResponseCookie.from("accessToken", accessToken)
                 .httpOnly(true)
-                .secure(true)
+                .secure(cookieProperties.isSecure())
                 .path("/")
                 .maxAge(300) // 5 dk
                 .sameSite("Strict")
@@ -64,7 +67,7 @@ public class UserController {
 
         ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
                 .httpOnly(true)
-                .secure(true)
+                .secure(cookieProperties.isSecure())
                 .path("/")
                 .maxAge(7 * 24 * 60 * 60) // 7 gün
                 .sameSite("Strict")
@@ -98,7 +101,7 @@ public class UserController {
 
         ResponseCookie accessCookie = ResponseCookie.from("accessToken", newAccessToken)
                 .httpOnly(true)
-                .secure(true)
+                .secure(cookieProperties.isSecure())
                 .path("/")
                 .maxAge(300)         // 5 dk
                 .sameSite("Strict")

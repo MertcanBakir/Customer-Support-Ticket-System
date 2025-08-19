@@ -22,14 +22,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private final JwtUtil jwt;
     private final UserDetailsService userDetailsService;
     private final RefreshTokenService refreshService;
+    private final CookieProperties cookieProperties;
 
-    // Local’da HTTP test ediyorsan false yap (prod’da true olmalı)
-    private final boolean secureCookies = false;
-
-    public JwtAuthFilter(JwtUtil jwt,  UserDetailsService userDetailsService, RefreshTokenService refreshService) {
+    public JwtAuthFilter(JwtUtil jwt,  UserDetailsService userDetailsService, RefreshTokenService refreshService, CookieProperties cookieProperties) {
         this.jwt = jwt;
         this.userDetailsService = userDetailsService;
         this.refreshService = refreshService;
+        this.cookieProperties = cookieProperties;
     }
 
     @Override
@@ -66,9 +65,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
                     // Cookie’leri güncelle
                     response.addHeader("Set-Cookie",
-                            CookieUtil.httpOnlyCookie("accessToken", newAccess, 5 * 60, secureCookies).toString());
+                            CookieUtil.httpOnlyCookie("accessToken", newAccess, 5 * 60, cookieProperties.isSecure()).toString());
                     response.addHeader("Set-Cookie",
-                            CookieUtil.httpOnlyCookie("refreshToken", newRefresh, 7L * 24 * 60 * 60, secureCookies).toString());
+                            CookieUtil.httpOnlyCookie("refreshToken", newRefresh, 7L * 24 * 60 * 60, cookieProperties.isSecure()).toString());
 
                     // SecurityContext’i doldur
                     var userDetails = userDetailsService.loadUserByUsername(subject);

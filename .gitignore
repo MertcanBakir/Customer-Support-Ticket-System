@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Keystore & SSL keys
+keystore/
+*.p12
+*.crt
+*.key
